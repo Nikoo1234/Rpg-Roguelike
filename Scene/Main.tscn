@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://dnjesqkiocpkj"]
+
+[ext_resource type="PackedScene" uid="uid://d2do74todsxaa" path="res://Scene/Overworld.tscn" id="1_xhtwi"]
+
+[node name="Main" type="Node" unique_id=1834407473]
+
+[node name="Livello" parent="." unique_id=1464145645 instance=ExtResource("1_xhtwi")]
