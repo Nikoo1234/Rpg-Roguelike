@@ -7,14 +7,14 @@ var last_direction := Vector2.DOWN
 
 # settore : [nome camminata, nome idle]
 const ANIMS := {
-	 0: ["walk_right",             "player_idle_right"],
+	 0: ["player_walk_right",             "player_idle_right"],
 	 1: ["diagonale_giu_destra",   "idle_giu_destra"],
-	 2: ["player_walk_down",              "player_idle_down"],
+	 2: ["player_walk_down",       "player_idle_down"],
 	 3: ["diagonale_giu_sinistra", "idle_giu_sinistra"],
-	 4: ["walk_left",              "player_idle_left"],
-	-4: ["walk_left",              "player_idle_left"],
+	 4: ["player_walk_left",       "player_idle_left"],
+	-4: ["player_walk_left",       "player_idle_left"],
 	-3: ["diagonale_su_sinistra",  "idle_su_sinistra"],
-	-2: ["walk_up",                "idle_up"],
+	-2: ["player_walk_up",                "player_idle_up"],
 	-1: ["diagonale_su_destra",    "idle_su_destra"],
 }
 
