@@ -74,8 +74,15 @@ const MUSIC_DURATION = 15.0        # secondi reali di canzone
 const GEM_VALUE = 50               # da Notion: 50 monete
 const FAIRY_COINS = [10, 25]
 const REVIVE_NPC_COINS = 30         # Resuscita NPC: per ora dà monete
-const MAGIC_COIN_SHOP = 10          # Moneta Magica nello shop: +10 monete normali
+const FOUNTAIN_COIN_COST = 50       # la fontana della fortuna si paga con monete normali
 const FOUNTAIN_DROP_BONUS = 0.1
+const QUEST_COIN_ALT = 50           # l'NPC che chiede una moneta accetta anche 50 monete normali
+
+# --- Oggetti (pozioni ecc.) ---
+const POTION_HEAL = 0.4             # Pozione di cura: 40% della vita massima
+const MONSTER_ITEM_CHANCE = 0.25    # probabilità che un mostro lasci una pozione/oggetto
+const CHEST_ITEM_CHANCE = 0.5       # probabilità che uno scrigno contenga anche una pozione
+const MERCHANT_ITEM_STOCK = 2       # pozioni/oggetti in vendita, oltre alle carte
 
 # --- Mostri ---
 const MONSTERS_PER_ROOM = [1, 3]
@@ -93,8 +100,8 @@ const MONSTER_COINS = [2, 6]
 const MONSTER_CARD_CHANCE = 0.7
 const MONSTER_DROP_WEIGHTS = {"comune": 70, "non_comune": 30}  # comuni e non comuni dai mostri
 const STRONG_RARE_CHANCE = 0.5       # le rare dai mostri più grossi
-# Leggendarie e Gabbia: stanze nascoste e quest degli NPC
-const HIDDEN_CARD_WEIGHTS = {"leggendaria": 1, "speciale": 1}
+# Scrigni delle stanze nascoste: tutte le rarità (leggendarie e Gabbia più difficili)
+const CHEST_CARD_WEIGHTS = {"comune": 35, "non_comune": 30, "rara": 20, "leggendaria": 10, "speciale": 5}
 const HIDDEN_ROOM_COINS = [15, 30]   # se le carte nascoste sono finite
 const CHEST_XP = 15                  # xp per scrigno, moltiplicati per il piano
 const MONSTER_SPEED_PX = 80.0
@@ -117,7 +124,8 @@ const QUEST_CARD_WEIGHTS = {"leggendaria": 1}  # monete + leggendaria (se finite
 const PRICES = {"comune": 15, "non_comune": 30, "rara": 60}
 const MERCHANT_STOCK = 3
 const CARD_MERCHANT_STOCK = 2
-const MERCHANT_WEIGHTS = {"comune": 60, "non_comune": 40}  # le rare solo dai mostri forti
+const MERCHANT_WEIGHTS = {"comune": 50, "non_comune": 35, "rara": 15}
+const MERCHANTS_PER_RUN = 2          # stanze bonus con mercante: al massimo 2 per run
 
 # --- Tempo (Notion: Costi in tempo) ---
 const TIME_ROOM = 10

@@ -28,9 +28,9 @@ const BONUS_NAMES = {
 	"mostro_forte": "Mostro forte",
 }
 const QUEST_TEXT = {
-	"moneta": "Mi servirebbe una moneta... non è che ne hai una?",
-	"fossile": "Sto cercando un fossile per la mia collezione. Me ne porti uno?",
-	"medicina": "Sto male da giorni... hai qualcosa per curarmi?",
+	"moneta": "Mi servirebbe una moneta magica... non è che ne hai una? Se no, anche %d monete normali vanno bene." % Balance.QUEST_COIN_ALT,
+	"fossile": "Sto cercando un fossile per la mia collezione. Me ne porti uno?\n(Ho visto dei mostri di questo piano con un fossile...)",
+	"medicina": "Sto male da giorni... hai qualcosa per curarmi? Una medicina o una pozione.\n(Dicono che i mostri di questo piano abbiano delle pozioni antiveleno.)",
 	"uccidi": "I mostri di questo piano mi terrorizzano. Puoi eliminarli tutti (entrambe le stanze)?",
 	"oggetto": "Ho perso un oggetto in una caverna nascosta di questo piano. Me lo riporti?",
 }
@@ -382,6 +382,13 @@ func _on_monster_fight_end(result: String, room: Dictionary, enemies: Array) -> 
 	hud.toast("Vittoria! +%d XP, +%d monete" % [xp, gained])
 	for card in drops:
 		GameState.add_card(card)
+	for e in enemies:
+		if rng.randf() < Balance.MONSTER_ITEM_CHANCE:
+			GameState.add_item(ItemsDB.random_consumable(rng))
+	# Oggetti che servono alle quest degli NPC di questo piano.
+	for it in room["quest_drops"]:
+		GameState.add_item(it)
+	room["quest_drops"] = []
 	_reward_xp(xp)
 
 
@@ -563,6 +570,9 @@ func _talk_npc(room: Dictionary) -> void:
 					opts.append(["Dai la Carta Moneta Magica", func():
 						GameState.use_card("moneta")
 						_complete_quest(room, true)])
+				opts.append(["Dai %d monete (ne hai %d)" % [Balance.QUEST_COIN_ALT, GameState.coins], func():
+					GameState.coins -= Balance.QUEST_COIN_ALT
+					_complete_quest(room, true), GameState.coins < Balance.QUEST_COIN_ALT])
 			"fossile":
 				if GameState.has_item("fossile"):
 					opts.append(["Dai il Fossile", func():
@@ -573,6 +583,11 @@ func _talk_npc(room: Dictionary) -> void:
 					opts.append(["Usa la Carta Medicina", func():
 						GameState.use_card("medicina")
 						_complete_quest(room, true)])
+				for it in ["antidoto", "pozione_cura", "pozione_grande"]:
+					if GameState.has_item(it):
+						opts.append(["Dai %s" % ItemsDB.name_of(it), func():
+							GameState.remove_item(it)
+							_complete_quest(room, true)])
 			"oggetto":
 				if GameState.has_item("oggetto_misterioso"):
 					opts.append(["Dai l'Oggetto misterioso", func():
@@ -627,6 +642,7 @@ func _open_merchant(room: Dictionary) -> void:
 	var m: Dictionary = room["merchant"]
 	if not m["ready"]:
 		m["stock"] = GameState.make_stock(Balance.MERCHANT_STOCK, Balance.MERCHANT_WEIGHTS)
+		m["stock"].append_array(GameState.make_item_stock(Balance.MERCHANT_ITEM_STOCK))
 		m["ready"] = true
 	_open_shop(m["stock"], "Mercante")
 
@@ -636,20 +652,18 @@ func _open_shop(stock: Array, title: String) -> void:
 	for entry in stock:
 		if entry["sold"]:
 			continue
-		var id: String = entry["card"]
 		var price: int = entry["price"]
-		opts.append(["Compra %s (%s) - %d monete" % [CardsDB.name_of(id), CardsDB.RARITY_NAMES[CardsDB.rarity_of(id)], price],
-			_buy.bind(entry, stock, title), GameState.coins < price])
+		var label := ""
+		if entry.has("item"):
+			label = "Compra %s - %d monete" % [ItemsDB.name_of(entry["item"]), price]
+		else:
+			var id: String = entry["card"]
+			label = "Compra %s (%s) - %d monete" % [CardsDB.name_of(id), CardsDB.RARITY_NAMES[CardsDB.rarity_of(id)], price]
+		opts.append([label, _buy.bind(entry, stock, title), GameState.coins < price])
 	if GameState.has_item("pietra_preziosa"):
 		opts.append(["Vendi Pietra preziosa (+%d monete)" % Balance.GEM_VALUE, func():
 			GameState.remove_item("pietra_preziosa")
 			GameState.coins += Balance.GEM_VALUE
-			GameState.changed.emit()
-			_open_shop(stock, title)])
-	if GameState.has_card("moneta"):
-		opts.append(["Usa la Carta Moneta Magica (+%d monete)" % Balance.MAGIC_COIN_SHOP, func():
-			GameState.use_card("moneta")
-			GameState.coins += Balance.MAGIC_COIN_SHOP
 			GameState.changed.emit()
 			_open_shop(stock, title)])
 	opts.append(["Chiudi", Callable()])
@@ -662,26 +676,30 @@ func _open_shop(stock: Array, title: String) -> void:
 func _buy(entry: Dictionary, stock: Array, title: String) -> void:
 	GameState.coins -= entry["price"]
 	entry["sold"] = true
-	GameState.add_card(entry["card"])
+	if entry.has("item"):
+		GameState.add_item(entry["item"])
+	else:
+		GameState.add_card(entry["card"])
 	_open_shop(stock, title)
 
 
 func _use_fountain() -> void:
 	var opts: Array = []
-	if GameState.has_card("moneta"):
-		opts.append(["Butta la Carta Moneta Magica nella fontana", func():
-			GameState.use_card("moneta")
-			GameState.drop_bonus += Balance.FOUNTAIN_DROP_BONUS
-			hud.toast("La fortuna è dalla tua parte: probabilità di drop delle carte +%d%%" % int(Balance.FOUNTAIN_DROP_BONUS * 100))])
+	opts.append(["Butta %d monete nella fontana (ne hai %d)" % [Balance.FOUNTAIN_COIN_COST, GameState.coins], func():
+		GameState.coins -= Balance.FOUNTAIN_COIN_COST
+		GameState.drop_bonus += Balance.FOUNTAIN_DROP_BONUS
+		GameState.changed.emit()
+		hud.toast("La fortuna è dalla tua parte: probabilità di drop delle carte +%d%%" % int(Balance.FOUNTAIN_DROP_BONUS * 100)),
+		GameState.coins < Balance.FOUNTAIN_COIN_COST])
 	opts.append(["Chiudi", Callable()])
-	dialog.open("Fontana", "Una fontana. Si dice che gettarci una moneta aumenti la fortuna con le carte.", opts)
+	dialog.open("Fontana", "Una fontana. Si dice che gettarci %d monete aumenti la fortuna con le carte." % Balance.FOUNTAIN_COIN_COST, opts)
 
 
 func _open_chest(room: Dictionary) -> void:
 	var content: String = room["content"]
 	room["content_taken"] = true
 	if content == "carta":
-		var card := GameState.draw_from_pool(Balance.HIDDEN_CARD_WEIGHTS)
+		var card := GameState.draw_from_pool(Balance.CHEST_CARD_WEIGHTS)
 		if card != "":
 			GameState.add_card(card)
 		else:
@@ -691,6 +709,8 @@ func _open_chest(room: Dictionary) -> void:
 			GameState.changed.emit()
 	else:
 		GameState.add_item(content)
+	if GameState.rng.randf() < Balance.CHEST_ITEM_CHANCE:
+		GameState.add_item(ItemsDB.random_consumable(GameState.rng))
 	_build_room(GameState.current_room, Vector2i.ZERO, true)
 	var xp: int = Balance.CHEST_XP * GameState.floor_num
 	hud.toast("Scrigno aperto: +%d XP" % xp)
@@ -789,7 +809,9 @@ func use_card_exploration(id: String) -> void:
 			GameState.add_item(CARD_TO_ITEM[id])
 		"mercante":
 			GameState.use_card(id)
-			_open_shop(GameState.make_stock(Balance.CARD_MERCHANT_STOCK, Balance.MERCHANT_WEIGHTS), "Mercante (evocato)")
+			var stock := GameState.make_stock(Balance.CARD_MERCHANT_STOCK, Balance.MERCHANT_WEIGHTS)
+			stock.append_array(GameState.make_item_stock(Balance.MERCHANT_ITEM_STOCK))
+			_open_shop(stock, "Mercante (evocato)")
 		"xray":
 			GameState.use_card(id)
 			_xray_room()
@@ -807,6 +829,18 @@ func use_card_exploration(id: String) -> void:
 			GameState.use_card(id)
 			GameState.coins += Balance.REVIVE_NPC_COINS
 			hud.toast("Resuscita NPC: +%d monete" % Balance.REVIVE_NPC_COINS)
+	GameState.changed.emit()
+
+
+func use_item_exploration(id: String) -> void:
+	if not GameState.has_item(id):
+		return
+	var text := ItemsDB.apply(id, GameState.player)
+	if text == "":
+		hud.toast("Ora non serve.")
+		return
+	GameState.remove_item(id)
+	hud.toast(text)
 	GameState.changed.emit()
 
 

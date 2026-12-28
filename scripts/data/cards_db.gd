@@ -42,7 +42,7 @@ const CARDS = {
 	"resuscita_npc": {"name": "Carta Resuscita NPC", "rarity": "leggendaria", "kind": "ambiente",
 		"desc": "Fa tornare in vita un NPC o un combattente ucciso dal giocatore."},
 	"moneta": {"name": "Carta Moneta Magica", "rarity": "rara", "kind": "ambiente",
-		"desc": "Crea una moneta: shop, NPC, fontane (drop carte), reroll delle fontane delle armi."},
+		"desc": "Una moneta magica: serve per le quest degli NPC e per il reroll delle fontane delle armi."},
 	"forbice": {"name": "Carta Forbice da cucire", "rarity": "non_comune", "kind": "ambiente",
 		"desc": "Migliora gli abiti del giocatore: aumenta l'armatura."},
 	"medicina": {"name": "Carta Medicina", "rarity": "non_comune", "kind": "ambiente",

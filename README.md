@@ -11,7 +11,7 @@ esagono grosso = il Creatore, quadrati vuoti = oggetti (arena, scalinata, cabina
 
 ## Dove sta cosa
 - `scripts/data/balance.gd` — TUTTI i numeri provvisori (statistiche, probabilità, prezzi, tempi)
-- `scripts/data/cards_db.gd` — le 30 carte; `weapons_db.gd` — le 5 armi ed effetti
+- `scripts/data/cards_db.gd` — le 30 carte; `weapons_db.gd` — le 5 armi ed effetti; `items_db.gd` — pozioni e oggetti
 - `scripts/autoload/game_state.gd` — stato della run: carte, tempo, gara di corsa, piani, livelli
 - `scripts/world/floor_generator.gd` — generazione piani a raggera + stanze segrete
 - `scripts/world/exploration.gd` — esplorazione stile Isaac, NPC, mercanti, fontane, arena, scalinata, cabina
@@ -29,7 +29,15 @@ esagono grosso = il Creatore, quadrati vuoti = oggetti (arena, scalinata, cabina
 - **Carte dei combattenti**: le usano contro di te (tranne il Folletto), probabilità `ENEMY_CARD_CHANCE`.
   Anche loro possono usare la Gabbia, ma solo se sei sotto il 25% di HP: in quel caso perdi la run.
 - **Scrigni**: oltre alla carta (o alle monete) danno XP (`CHEST_XP` × piano), per salire di livello.
-- **Mercanti**: vendono solo comuni e non comuni; le rare arrivano solo dai mostri forti.
+- **Mercanti**: stanza bonus in 2 piani a caso per run (mai l'ultimo). Vendono 3 carte (comuni, non comuni, rare)
+  + 2 pozioni (di cura o antiveleno).
+- **Scrigni**: possono dare carte di tutte le rarità (`CHEST_CARD_WEIGHTS`) e spesso anche una pozione.
+- **Oggetti**: Pozione di cura, Pozione grande, Pozione antiveleno, Elisir di forza. Si trovano da mostri, scrigni e mercanti;
+  si usano dall'inventario e/o dal menu "Oggetti" in combattimento.
+- **Quest degli NPC sempre esaudibili**: moneta → Carta Moneta Magica oppure 50 monete; medicina → Carta Medicina,
+  Pozione antiveleno o di cura; fossile/antiveleno → li lascia sicuramente un gruppo di mostri dello stesso piano.
+- **Moneta Magica**: serve solo per le quest degli NPC e per il reroll delle fontane delle armi.
+  La fontana della fortuna si paga con 50 monete normali.
 - **Bilanciamento**: HP base 50 e mostri più deboli, con statistiche casuali (+2 punti per piano, come
   il giocatore). Simulazione senza carte, giocatore ~2 livelli per piano: piano 1-3 quasi nessuna
   morte; al piano 7 un gruppo di 3 mostri uccide circa 1 volta su 3, un mostro forte circa 1 su 8.

@@ -4,13 +4,6 @@ extends Node
 signal changed
 signal notify(text: String)
 
-const ITEM_NAMES = {
-	"pietra_preziosa": "Pietra preziosa",
-	"statua": "Statua da collezione",
-	"fossile": "Fossile",
-	"oggetto_misterioso": "Oggetto misterioso (quest)",
-}
-
 var rng := RandomNumberGenerator.new()
 var player: Fighter
 var coins := 0
@@ -30,6 +23,7 @@ var phone_tried := {}
 var card_route := false  # true dopo aver chiamato l'admin con tutte le 30 carte
 var drop_bonus := 0.0
 var killed: Array = []
+var merchant_floors: Array = []  # piani con la stanza bonus del mercante (max 2 per run)
 var pending_level_ups := 0
 var music_left := 0.0
 var end_title := ""
@@ -38,6 +32,16 @@ var end_text := ""
 
 func _ready() -> void:
 	_setup_input()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("schermo_intero"):
+		var w := get_window()
+		if w.mode == Window.MODE_FULLSCREEN or w.mode == Window.MODE_EXCLUSIVE_FULLSCREEN:
+			w.mode = Window.MODE_WINDOWED
+		else:
+			w.mode = Window.MODE_FULLSCREEN
+		get_viewport().set_input_as_handled()
 
 
 func _setup_input() -> void:
@@ -50,6 +54,7 @@ func _setup_input() -> void:
 		"inventario": [KEY_I],
 		"debug": [KEY_F3],
 		"debug_carta": [KEY_F4],
+		"schermo_intero": [KEY_F11],
 	}
 	for action in keys:
 		if InputMap.has_action(action):
@@ -90,6 +95,11 @@ func new_run(weapon_id: String) -> void:
 	music_left = 0.0
 	participants = Balance.FLOOR_TABLE[0][0]
 
+	# Mercante: in una stanza bonus di al massimo 2 piani diversi (mai all'ultimo piano).
+	var mf: Array = range(1, Balance.FLOOR_TABLE.size())
+	FloorGenerator.shuffle(mf, rng)
+	merchant_floors = mf.slice(0, Balance.MERCHANTS_PER_RUN)
+
 	phone_number = ""
 	for d in Balance.PHONE_DIGITS:
 		phone_number += str(rng.randi_range(0, 9))
@@ -107,7 +117,7 @@ func new_run(weapon_id: String) -> void:
 func _enter_floor(n: int) -> void:
 	floor_num = n
 	if not floors.has(n):
-		floors[n] = FloorGenerator.generate(n, rng, n in Balance.WEAPON_FOUNTAIN_FLOORS)
+		floors[n] = FloorGenerator.generate(n, rng, n in Balance.WEAPON_FOUNTAIN_FLOORS, n in merchant_floors)
 	current_room = floors[n]["start"]
 	time_min = 0  # il timer si resetta a ogni piano
 	changed.emit()
@@ -172,7 +182,7 @@ func distinct_cards() -> int:
 
 func add_item(id: String, n := 1) -> void:
 	items[id] = items.get(id, 0) + n
-	notify.emit("Hai ottenuto: %s" % ITEM_NAMES.get(id, id))
+	notify.emit("Hai ottenuto: %s" % ItemsDB.name_of(id))
 	changed.emit()
 
 
@@ -222,6 +232,22 @@ func make_stock(n: int, weights: Dictionary) -> Array:
 		if id != "":
 			stock.append({"card": id, "price": Balance.PRICES.get(CardsDB.rarity_of(id), 50), "sold": false})
 	return stock
+
+
+## Pozioni e oggetti in vendita (non consumano le copie delle carte).
+func make_item_stock(n: int) -> Array:
+	var stock: Array = []
+	for i in n:
+		var id := ItemsDB.random_consumable(rng, ItemsDB.MERCHANT_WEIGHTS)
+		stock.append({"item": id, "price": ItemsDB.price_of(id), "sold": false})
+	return stock
+
+
+func use_item(id: String) -> bool:
+	if not has_item(id):
+		return false
+	remove_item(id)
+	return true
 
 
 # --- Tempo e gara di corsa ---

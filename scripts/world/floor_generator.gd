@@ -4,7 +4,7 @@ extends RefCounted
 ## più 1-2 stanze segrete: porte o buchi nascosti, uguali al muro (la Carta Xray li mostra).
 
 const DIRS = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
-const BONUS_TYPES = ["mercante", "fontana", "vuota", "mostro_forte"]
+const BONUS_TYPES = ["fontana", "vuota", "mostro_forte"]  # il mercante lo decide GameState (max 2 per run)
 const NPC_LINES = [
 	"Anche tu sei stato portato qui dal Creatore?",
 	"Dicono che le carte leggendarie siano nascoste nelle caverne.",
@@ -13,7 +13,7 @@ const NPC_LINES = [
 ]
 
 
-static func generate(floor_num: int, rng: RandomNumberGenerator, weapon_fountain: bool) -> Dictionary:
+static func generate(floor_num: int, rng: RandomNumberGenerator, weapon_fountain: bool, merchant := false) -> Dictionary:
 	var rooms := {}
 	var cells := {}
 	var count: int = Balance.FLOOR_TABLE[floor_num - 1][2]
@@ -36,7 +36,11 @@ static func generate(floor_num: int, rng: RandomNumberGenerator, weapon_fountain
 		var r: Dictionary = rooms[id]
 		r["type"] = types[id - 1]
 		if r["type"] == "bonus":
-			r["subtype"] = BONUS_TYPES[rng.randi() % BONUS_TYPES.size()]
+			if merchant:
+				r["subtype"] = "mercante"
+				merchant = false
+			else:
+				r["subtype"] = BONUS_TYPES[rng.randi() % BONUS_TYPES.size()]
 
 	# Stanze segrete: offrono oggetti di quest oppure carte leggendarie / Gabbia.
 	var normal_ids := range(1, rooms.size())
@@ -77,6 +81,21 @@ static func generate(floor_num: int, rng: RandomNumberGenerator, weapon_fountain
 					"mostro_forte":
 						r["monsters"].append({"strong": true})
 
+	# Ogni richiesta degli NPC deve essere esaudibile: l'oggetto che serve lo lascia
+	# sicuramente un gruppo di mostri di questo piano (oltre a mercanti e scrigni).
+	const QUEST_DROPS = {"fossile": "fossile", "medicina": "antidoto"}
+	var monster_ids: Array = []
+	for id in rooms:
+		if rooms[id]["type"] == "mostri":
+			monster_ids.append(id)
+	var next := 0
+	for id in rooms:
+		var npc: Dictionary = rooms[id]["npc"]
+		if npc.is_empty() or not QUEST_DROPS.has(npc["kind"]) or monster_ids.is_empty():
+			continue
+		rooms[monster_ids[next % monster_ids.size()]]["quest_drops"].append(QUEST_DROPS[npc["kind"]])
+		next += 1
+
 	if weapon_fountain:
 		# non nella stanza bonus che ha già la fontana con NPC
 		var candidates := normal_ids.filter(func(i): return not rooms[i]["fountain"])
@@ -106,7 +125,7 @@ static func _add_room(rooms: Dictionary, cells: Dictionary, type: String, cell: 
 		"monsters": [], "npc": {}, "merchant": {}, "fountain": false,
 		"content": "", "content_taken": false,
 		"weapon_fountain": false, "weapon_fountain_used": false, "wf_offer": {},
-		"phone_note": false,
+		"phone_note": false, "quest_drops": [],
 	}
 	cells[cell] = id
 	if parent >= 0:

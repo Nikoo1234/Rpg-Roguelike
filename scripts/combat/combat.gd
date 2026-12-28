@@ -291,6 +291,30 @@ func _show_main_menu() -> void:
 	UiKit.clear(menu_box)
 	_add_button("Attacca  (%s)" % player.weapon_name(), func(): _choose_target(_player_attack))
 	_add_button("Carte", _show_cards_menu)
+	_add_button("Oggetti", _show_items_menu)
+
+
+func _show_items_menu() -> void:
+	UiKit.clear(menu_box)
+	var any := false
+	for id in GameState.items.keys():
+		if ItemsDB.usable_in_combat(id):
+			any = true
+			_add_button("%s  x%d" % [ItemsDB.name_of(id), GameState.items[id]], _use_item.bind(id))
+	if not any:
+		_log("Non hai oggetti utilizzabili in combattimento.")
+	_add_button("Indietro", _show_main_menu)
+
+
+func _use_item(id: String) -> void:
+	var text := ItemsDB.apply(id, player)
+	if text == "":
+		_log("%s ora non serve." % ItemsDB.name_of(id))
+		return
+	GameState.remove_item(id)
+	_log(text)
+	_refresh()
+	_after_player_action()
 
 
 func _choose_target(cb: Callable) -> void:

@@ -71,7 +71,19 @@ func _rebuild() -> void:
 	if GameState.items.is_empty():
 		content.add_child(UiKit.label("Nessun oggetto.", 16, Color(1, 1, 1, 0.6)))
 	for id in GameState.items:
-		content.add_child(UiKit.label("%s  x%d" % [GameState.ITEM_NAMES.get(id, id), GameState.items[id]]))
+		var irow := HBoxContainer.new()
+		irow.add_theme_constant_override("separation", 10)
+		var il := UiKit.label("%s  x%d   %s" % [ItemsDB.name_of(id), GameState.items[id], ItemsDB.desc_of(id)], 15)
+		il.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		il.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		irow.add_child(il)
+		if ItemsDB.usable_in_exploration(id):
+			var ib := Button.new()
+			ib.text = "Usa"
+			ib.focus_mode = Control.FOCUS_NONE
+			ib.pressed.connect(_use_item.bind(id))
+			irow.add_child(ib)
+		content.add_child(irow)
 
 	_section("Carte (%d/30 diverse)" % GameState.distinct_cards())
 	if GameState.cards.is_empty():
@@ -103,6 +115,10 @@ func _rebuild() -> void:
 
 func _section(title: String) -> void:
 	content.add_child(UiKit.label(title, 19, Color(0.6, 0.85, 1.0)))
+
+
+func _use_item(id: String) -> void:
+	exploration.use_item_exploration(id)
 
 
 func _use(id: String) -> void:
