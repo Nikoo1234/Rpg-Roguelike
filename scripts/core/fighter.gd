@@ -29,7 +29,7 @@ func _init() -> void:
 func max_hp() -> int:
 	if max_hp_override > 0:
 		return max_hp_override
-	return Balance.HP_BASE + int(round(get_stat("vitalita") * Balance.HP_PER_VITALITA))
+	return Balance.HP_BASE + level * Balance.HP_PER_LEVEL
 
 
 func get_stat(id: String) -> float:

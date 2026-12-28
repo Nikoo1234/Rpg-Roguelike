@@ -158,6 +158,8 @@ func add_card(id: String, n := 1) -> void:
 	cards[id] = cards.get(id, 0) + n
 	collected_ever[id] = true
 	notify.emit("Hai ottenuto: %s" % CardsDB.name_of(id))
+	if cards[id] == n and has_all_cards():
+		notify.emit("Hai tutte le carte! Nella stanza iniziale è comparsa una cabina telefonica...")
 	_check_race_qualify()
 	changed.emit()
 
@@ -178,6 +180,11 @@ func use_card(id: String) -> bool:
 
 func distinct_cards() -> int:
 	return cards.size()
+	
+
+
+func has_all_cards() -> bool:
+	return distinct_cards() >= CardsDB.CARDS.size()
 
 
 func add_item(id: String, n := 1) -> void:
@@ -311,6 +318,7 @@ func gain_xp(amount: int) -> void:
 	while player.xp >= xp_needed():
 		player.xp -= xp_needed()
 		player.level += 1
+		player.hp += Balance.HP_PER_LEVEL
 		pending_level_ups += 1
 	changed.emit()
 

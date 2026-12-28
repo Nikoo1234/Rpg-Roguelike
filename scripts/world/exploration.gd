@@ -251,7 +251,8 @@ func _spawn_contents(room: Dictionary) -> void:
 			var open: bool = GameState.arena_won.get(GameState.floor_num, false)
 			_spawn_object("Scalinata (%s)" % ("aperta" if open else "chiusa"), c + Vector2(380, -60),
 				Color(0.4, 1, 0.5) if open else Color(0.6, 0.6, 0.6), _use_stairs)
-			_spawn_object("Cabina telefonica", c + Vector2(0, -150), Color(0.5, 0.8, 1), _use_phone)
+			if GameState.has_all_cards():
+				_spawn_object("Cabina telefonica", c + Vector2(0, -150), Color(0.5, 0.8, 1), _use_phone)
 			if GameState.card_route and GameState.floor_num == Balance.FLOOR_TABLE.size():
 				_spawn_object("Il Creatore", c + Vector2(0, -10), Color(1.0, 0.85, 0.2), _talk_creator, "esagono", 45.0)
 		"mostri":
@@ -273,7 +274,7 @@ func _spawn_contents(room: Dictionary) -> void:
 	if room["weapon_fountain"] and not room["weapon_fountain_used"]:
 		_spawn_object(Balance.WEAPON_FOUNTAIN_NAMES[GameState.floor_num], c + Vector2(0, -170), Color(0.3, 0.95, 0.95),
 			_use_weapon_fountain.bind(room))
-	if room["phone_note"]:
+	if room["phone_note"] and GameState.has_all_cards():
 		_spawn_object("Foglietto", ROOM_RECT.end - Vector2(90, 70), Color(0.95, 0.95, 0.95), _read_note)
 
 
@@ -404,8 +405,7 @@ func _process_level_ups() -> void:
 		func(stat: String) -> void:
 			GameState.pending_level_ups -= 1
 			GameState.raise_stat(stat, 1.0)
-			if Balance.HEAL_ON_LEVEL_UP:
-				GameState.player.hp = GameState.player.max_hp()
+			GameState.player.heal(GameState.player.max_hp() * Balance.LEVEL_UP_HEAL)
 			_process_level_ups())
 
 

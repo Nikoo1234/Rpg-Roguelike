@@ -4,9 +4,8 @@ extends RefCounted
 ## Sono SEGNAPOSTO da sistemare insieme: si cambiano qui e basta.
 
 # --- Statistiche (Notion: MECCANICHE E ARMI) ---
-const STAT_IDS = ["vitalita", "forza", "difesa", "destrezza", "velocita", "intelligenza"]
+const STAT_IDS = ["forza", "difesa", "destrezza", "velocita", "intelligenza"]
 const STAT_NAMES = {
-	"vitalita": "Vitalità",
 	"forza": "Forza",
 	"difesa": "Difesa",
 	"destrezza": "Destrezza",
@@ -14,10 +13,10 @@ const STAT_NAMES = {
 	"intelligenza": "Intelligenza",
 }
 const PLAYER_START_STAT = 5.0
-const HP_BASE = 50
-const HP_PER_VITALITA = 6
+const HP_BASE = 75
+const HP_PER_LEVEL = 5				#hp massimi = HP_BASE + HP_PER_LEVEL * level
 const XP_PER_LEVEL = 25            # xp necessari = XP_PER_LEVEL * livello attuale
-const HEAL_ON_LEVEL_UP = true      # segnaposto: cura completa quando sali di livello
+const LEVEL_UP_HEAL = 0.25     # segnaposto: cura completa quando sali di livello
 const HEAL_ON_FLOOR_UP = true      # segnaposto: cura completa quando sali di piano
 const START_COINS = 0
 
@@ -65,7 +64,7 @@ const FIRECRACKER_FORZA = 0.4
 const FIRE_CARD_TURNS = 3
 const ICE_CARD_TURNS = 2
 const STUN_HP_THRESHOLD = 0.25     # segnaposto: nemico "stordito" sotto il 25% di HP
-
+const STUN_SKIP_CHANCE = 0.5			#probabilità di perdere il turno essendo stunnati
 # --- Carte ambiente ---
 const FOOD_HEAL = 15.0
 const FOOD_INT = 1.5
@@ -103,7 +102,7 @@ const STRONG_RARE_CHANCE = 0.5       # le rare dai mostri più grossi
 # Scrigni delle stanze nascoste: tutte le rarità (leggendarie e Gabbia più difficili)
 const CHEST_CARD_WEIGHTS = {"comune": 35, "non_comune": 30, "rara": 20, "leggendaria": 10, "speciale": 5}
 const HIDDEN_ROOM_COINS = [15, 30]   # se le carte nascoste sono finite
-const CHEST_XP = 15                  # xp per scrigno, moltiplicati per il piano
+const CHEST_XP = 5                  # xp per scrigno, moltiplicati per il piano
 const MONSTER_SPEED_PX = 80.0
 const PLAYER_SPEED_PX = 260.0
 

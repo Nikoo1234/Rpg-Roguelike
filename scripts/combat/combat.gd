@@ -108,6 +108,13 @@ func _next_turn() -> void:
 		await _wait(0.7)
 		_next_turn()
 		return
+	if not f.is_player and f.is_stunned() and GameState.rng.randf() < Balance.STUN_SKIP_CHANCE:
+		_log("%s è stordito e non riesce ad attaccare." % f.display_name)
+		_end_turn(f)
+		_refresh()
+		await _wait(0.7)
+		_next_turn()
+		return
 	if f.is_player:
 		_show_main_menu()
 	else:
@@ -146,7 +153,7 @@ func _do_attack(att: Fighter, def: Fighter) -> void:
 		return
 	var hit := clampf(Balance.BASE_HIT + (att.get_stat("destrezza") - def.get_stat("destrezza")) * Balance.DEX_HIT,
 		Balance.MIN_HIT, Balance.MAX_HIT)
-	if GameState.rng.randf() > hit:
+	if not def.status.has("congelato") and GameState.rng.randf() > hit:
 		_log("%s attacca, ma %s schiva!" % [att.display_name, def.display_name])
 		return
 	var dmg := def.take_damage(att.attack_power())
